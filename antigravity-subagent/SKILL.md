@@ -9,12 +9,12 @@ Delegate a bounded task to Google Antigravity CLI and evaluate its result before
 
 ## Route writing elsewhere
 
-Use `gemini-writing-subagent` for drafting, rewriting, proofreading, tone changes, or translation with Gemini 3.8 Flash. Keep this skill for general agentic delegation.
+Use `gemini-writing-subagent` for drafting, rewriting, proofreading, tone changes, or translation with Gemini Hydrogen. Keep this skill for general agentic delegation.
 
 ## Non-negotiable execution contract
 
 - Run `agy models` when availability is uncertain and pass the exact model slug.
-- Default to `gemini-3.1-pro-high`. Change models only when the user asks or the task explicitly requires a different family.
+- Default to `gemini-4-neon-high`. Change models only when the user asks or the task explicitly requires a different family.
 - Set both an `agy --print-timeout` and a slightly longer outer `timeout -k` bound. Installed `agy 1.2.7` and the online documentation disagree about the default, so never rely on it.
 - Close stdin with `< /dev/null` for `-p` calls. An open non-TTY stdin can make the command wait indefinitely.
 - Redirect stdout and stderr to files. Do not wrap `agy` itself in command substitution: a grandchild that inherits the stdout pipe can keep the caller blocked after `agy` is killed.
@@ -31,7 +31,7 @@ PROMPT_FILE=/absolute/path/to/prompt.txt
 OUT=$(mktemp); ERRLOG=$(mktemp)
 
 timeout -k 10 610 agy \
-  --model gemini-3.1-pro-high \
+  --model gemini-4-neon-high \
   --sandbox \
   --output-format json \
   --print-timeout 10m \
@@ -68,14 +68,14 @@ Use slugs reported by `agy models`:
 
 | Model slug | Use |
 |---|---|
-| `gemini-3.1-pro-high` | Default for complex analysis, coding, research, and final review |
-| `gemini-3.1-pro-low` | Pro with a smaller reasoning budget, only when requested |
-| `gemini-3.8-flash-high` | Fast high-effort work, only when requested; writing routes to `gemini-writing-subagent` |
-| `gemini-3.8-flash-medium` | Faster/lower-effort Flash work, only when requested |
-| `gemini-3.8-flash-low` | Lightweight Flash work, only when requested |
-| `claude-sonnet-4-6` | Only when the user explicitly asks for Sonnet through `agy` |
-| `claude-opus-4-6-thinking` | Only when the user explicitly asks for Opus through `agy` |
-| `gpt-oss-120b-medium` | Only when the user explicitly asks for GPT-OSS |
+| `gemini-4-neon-high` | Default for complex analysis, coding, research, and final review |
+| `gemini-4-neon-xhigh`, `gemini-4-neon-medium`, `gemini-4-neon-low` | Neon with a different reasoning budget, only when requested |
+| `gemini-4-hydrogen-xhigh`, `gemini-4-hydrogen-high`, `gemini-4-hydrogen-medium`, `gemini-4-hydrogen-low` | Only when requested; writing routes to `gemini-writing-subagent` |
+| `gemini-4-carbon-high`, `gemini-4-carbon-medium`, `gemini-4-carbon-low` | Only when requested |
+| `gemini-helium-xhigh`, `gemini-helium-high`, `gemini-helium-medium`, `gemini-helium-low` | Only when requested |
+| `gemini-pro-orchestrator-neon`, `gemini-pro-orchestrator` | Only when requested |
+| `claude-sonnet-5-5-high`, `claude-sonnet-5-5-medium`, `claude-sonnet-5-5-low` | Only when the user explicitly asks for Sonnet through `agy` |
+| `claude-opus-5-5-high`, `claude-opus-5-5-medium`, `claude-opus-5-5-low` | Only when the user explicitly asks for Opus through `agy` |
 
 Do not silently substitute another model when the selected slug is unavailable.
 
@@ -93,7 +93,7 @@ Example read-only inclusion:
 ```bash
 cd /absolute/path/to/project
 OUT=$(mktemp); ERRLOG=$(mktemp)
-agy --model gemini-3.1-pro-high --sandbox --output-format json \
+agy --model gemini-4-neon-high --sandbox --output-format json \
   --print-timeout 10m -p '@src/ Review the architecture and cite relevant files.' \
   < /dev/null > "$OUT" 2> "$ERRLOG"
 ```

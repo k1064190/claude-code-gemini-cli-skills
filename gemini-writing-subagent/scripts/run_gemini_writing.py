@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Run a writing-only Gemini 3.8 Flash turn through Antigravity CLI."""
+"""Run a writing-only Gemini Hydrogen turn through Antigravity CLI."""
 
 from __future__ import annotations
 
@@ -16,11 +16,11 @@ import tempfile
 from typing import Any
 
 
-DEFAULT_MODEL = "gemini-3.8-flash-high"
+DEFAULT_MODEL = "gemini-4-hydrogen-high"
 ALLOWED_MODELS = {
-    "gemini-3.8-flash-high",
-    "gemini-3.8-flash-medium",
-    "gemini-3.8-flash-low",
+    "gemini-4-hydrogen-high",
+    "gemini-4-hydrogen-medium",
+    "gemini-4-hydrogen-low",
 }
 DENIAL_PATTERN = re.compile(
     r"soft[- ]denied|permission denied|requires approval|not allowed by policy",

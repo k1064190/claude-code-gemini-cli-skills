@@ -1,11 +1,11 @@
 ---
 name: gemini-writing-subagent
-description: Use when the user explicitly asks to use agy, Antigravity, Gemini, Gemini 3.8 Flash, or this skill for drafting, rewriting, proofreading, tone adjustment, copyediting, or translation.
+description: Use when the user explicitly asks to use agy, Antigravity, Gemini, Gemini Hydrogen, or this skill for drafting, rewriting, proofreading, tone adjustment, copyediting, or translation.
 ---
 
 # Gemini Writing Subagent
 
-Use Gemini 3.8 Flash as a writing engine and return only its verified text response. Ordinary writing requests that do not explicitly ask for Gemini or `agy` stay with the current agent.
+Use Gemini Hydrogen as a writing engine and return only its verified text response. Ordinary writing requests that do not explicitly ask for Gemini or `agy` stay with the current agent.
 
 ## Boundary
 
@@ -33,7 +33,7 @@ python3 /absolute/path/to/gemini-writing-subagent/scripts/run_gemini_writing.py 
   --source /absolute/path/to/draft.md
 ```
 
-Repeat `--source` for multiple source files. The default is `gemini-3.8-flash-high`; `--model` accepts only the High, Medium, or Low variants of Gemini 3.8 Flash. Never substitute another model silently.
+Repeat `--source` for multiple source files. The default is `gemini-4-hydrogen-high`; `--model` accepts only the High, Medium, or Low variants of Gemini Hydrogen. Never substitute another model silently.
 
 The helper provides the execution contract:
 
@@ -59,7 +59,7 @@ On authentication failure, timeout, unavailable model, malformed output, tool ac
 
 | Mistake | Correct response |
 |---|---|
-| Passing `"Gemini 3.8 Flash"` as a model | Use an exact `agy models` slug such as `gemini-3.8-flash-high` |
+| Passing `"Gemini Hydrogen"` as a model | Use an exact `agy models` slug such as `gemini-4-hydrogen-high` |
 | Inventing `--no-tools` or `--no-project-instructions` flags | Use the bundled helper's temporary cwd, sandbox, and event validation |
 | Trusting stdout because exit is `0` | Require the helper's JSON status and denial gates |
 | Running from the project directory | Let the helper create the isolated directory |
