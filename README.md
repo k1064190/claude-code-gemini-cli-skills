@@ -11,13 +11,13 @@ Cross-runtime Agent Skills for delegating tasks to CLI agents — Google Antigra
 Delegate tasks from Claude to Google Antigravity CLI (`agy`), the Gemini CLI's successor, running as an independent agent. Useful for:
 
 - **Large codebase analysis** — Antigravity's large context window handles entire repos that overflow Claude's context
-- **Multi-model second opinion** — One CLI fronts Gemini 3.x, Claude Sonnet/Opus 4.6, and GPT-OSS
+- **Multi-model second opinion** — One CLI fronts Gemini 4 and Claude Sonnet/Opus 5.5
 - **Parallel execution** — Run multiple `agy` instances concurrently via parallel Bash calls
 - **Checked structured output** — JSON status, process exit, and permission diagnostics are all verified before accepting a response
 
 ### [`gemini-writing-subagent`](./gemini-writing-subagent/SKILL.md)
 
-Use Gemini 3.8 Flash only for user-facing writing:
+Use Gemini Hydrogen only for user-facing writing:
 
 - **Drafting and copy** — prose, email, summaries, outlines, titles
 - **Editing** — rewriting, proofreading, tone adjustment, copyediting
@@ -48,8 +48,8 @@ Not a second opinion: the subagent is the same model family, so it shares your b
 
 These skills pin a single default model per agent and switch only when the user explicitly asks for a different one. This keeps behavior predictable across sessions:
 
-- **Antigravity**: use `--model gemini-3.1-pro-high`. Switch to a Flash, Claude, or GPT-OSS slug only when the user explicitly requests it. Run `agy models` to see the exact current slugs.
-- **Gemini writing**: use `gemini-3.8-flash-high`; only the High, Medium, or Low variants of Gemini 3.8 Flash are accepted, with no silent fallback.
+- **Antigravity**: use `--model gemini-4-neon-high`. Switch to another Gemini or a Claude slug only when the user explicitly requests it. Run `agy models` to see the exact current slugs.
+- **Gemini writing**: use `gemini-4-hydrogen-high`; only the High, Medium, or Low variants of Gemini Hydrogen are accepted, with no silent fallback.
 - **Gemini**: always invoke with `-m pro` (`gemini-3.1-pro-preview`). Switch to `-m flash` only when the user explicitly requests speed/flash.
 - **Claude**: always invoke with `--model opus` and **without `--bare`**. Bare mode never reads OAuth or the keychain, so on a subscription account it fails with `"Not logged in · Please run /login"`; it is safe only with a non-OAuth credential source (`ANTHROPIC_API_KEY`, an `apiKeyHelper` via `--settings`, or Bedrock / Google Cloud / Foundry credentials). Bound the tools with **`--tools` plus `--permission-mode dontAsk --setting-sources user`** — `--allowedTools` alone only suppresses prompts (under a permissive ambient mode an unlisted `Edit` or `Bash` just runs), and the target repo's own `.claude/settings.json` hooks execute shell commands outside the tool boundary unless the project settings are dropped. Switch to `sonnet`/`haiku` only when the user explicitly asks. Worth surfacing before a large fan-out: a trivial `opus` call still costs ~$0.40, since a non-bare run loads CLAUDE.md, plugins, and skills.
 
@@ -136,9 +136,9 @@ Claude Code also discovers skills copied or linked under `~/.claude/skills`.
 ### Antigravity
 
 ```bash
-# Default invocation — Gemini 3.1 Pro High, sandboxed, JSON result
+# Default invocation — Gemini Neon High, sandboxed, JSON result
 OUT=$(mktemp); ERRLOG=$(mktemp)
-timeout -k 10 610 agy --model gemini-3.1-pro-high --sandbox \
+timeout -k 10 610 agy --model gemini-4-neon-high --sandbox \
   --output-format json --print-timeout 10m \
   -p "Analyze the architecture and suggest improvements." \
   < /dev/null > "$OUT" 2> "$ERRLOG"
@@ -160,7 +160,7 @@ rm -f "$OUT" "$ERRLOG"
 
 # Large codebase analysis with cwd-relative inclusion
 cd /path/to/project
-agy --model gemini-3.1-pro-high --sandbox --output-format json \
+agy --model gemini-4-neon-high --sandbox --output-format json \
   --print-timeout 10m -p "@src/ @tests/ Explain the architecture" \
   < /dev/null > "$OUT" 2> "$ERRLOG"
 ```
@@ -240,13 +240,13 @@ Run `agy models` for the exact, currently-installed slugs (pass them verbatim to
 
 | `--model` value | When to use |
 |-----------------|-------------|
-| `gemini-3.1-pro-high` | **Default for general Antigravity delegation.** |
-| `gemini-3.1-pro-low` | Pro quality, smaller reasoning budget; only when requested. |
-| `gemini-3.8-flash-high` | Default for the writing-only skill; general use only when requested. |
-| `gemini-3.8-flash-medium`, `gemini-3.8-flash-low` | Lower-effort 3.8 Flash; only when requested. |
-| `gemini-3.7-flash-*`, `gemini-3.6-flash-*` | Older Flash generations; only when explicitly requested. |
-| `claude-sonnet-4-6`, `claude-opus-4-6-thinking` | Only when the user explicitly asks for Claude. |
-| `gpt-oss-120b-medium` | Only when the user explicitly asks for GPT-OSS. |
+| `gemini-4-neon-high` | **Default for general Antigravity delegation.** |
+| `gemini-4-neon-xhigh`, `gemini-4-neon-medium`, `gemini-4-neon-low` | Neon with a different reasoning budget; only when requested. |
+| `gemini-4-hydrogen-high` | Default for the writing-only skill; general use only when requested. |
+| `gemini-4-hydrogen-medium`, `gemini-4-hydrogen-low` | Lower-effort Hydrogen; only when requested. |
+| `gemini-4-hydrogen-xhigh` | Only when requested; the writing-only skill does not accept it. |
+| `gemini-4-carbon-*`, `gemini-helium-*`, `gemini-pro-orchestrator*` | Only when explicitly requested. |
+| `claude-sonnet-5-5-*`, `claude-opus-5-5-*` | Only when the user explicitly asks for Claude. |
 
 ### Gemini
 
@@ -326,7 +326,7 @@ gemini --resume "$SESSION_ID" -p "follow-up" --yolo --output-format json 2>/dev/
 
 ## Tested on
 
-- Antigravity CLI (`agy`) v1.2.7
+- Antigravity CLI (`agy`) v1.6.3
 - Gemini CLI v0.41.1
 - Claude Code CLI v2.1.209 (`claude -p`, as both host and subagent)
 - Claude Code (Sonnet 4.6, Opus 4.7, Opus 4.8)
